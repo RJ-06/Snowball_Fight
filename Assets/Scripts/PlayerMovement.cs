@@ -1,0 +1,127 @@
+using FishNet.Object;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Client-authoritative player movement. The owner moves their own character and a
+/// NetworkTransform (set to Client Authoritative) syncs it to everyone else.
+/// </summary>
+[RequireComponent(typeof(CharacterController))]
+public class PlayerMovement : NetworkBehaviour
+{
+    [Tooltip("Walking speed in units per second.")]
+    [SerializeField] private float _moveSpeed = 4f;
+    [Tooltip("Speed multiplier while sprinting.")]
+    [SerializeField] private float _sprintMultiplier = 1.5f;
+    [Tooltip("Stamina meter for sprinting")]
+    [SerializeField] private float _maxStamina = 100f;
+    [Tooltip("Stamina drain while sprinting")]
+    [SerializeField] private float _staminaDrain = 10f;
+    [Tooltip("Stamina recovery")]
+    [SerializeField] private float _staminaRecovery = 5f;
+    [Tooltip("Upward velocity applied when jumping.")]
+    [SerializeField] private float _jumpForce = 8f;
+    [Tooltip("Number of mid-air jumps")]
+    [SerializeField] int _jumpCount;
+    [Tooltip("Downward acceleration. Should be negative.")]
+    [SerializeField] private float _gravity = -20f;
+    [Tooltip("This player's camera object. Leave it disabled in the prefab; only the owner's is turned on.")]
+    [SerializeField] private GameObject _playerCamera;
+
+    // Small downward velocity that keeps isGrounded reliable while standing.
+    private const float GroundedVelocity = -2f;
+
+    private CharacterController _controller;
+    private InputAction _moveAction;
+    private InputAction _jumpAction;
+    private InputAction _sprintAction;
+    private float _verticalVelocity;
+    private float _currentStamina;
+
+    private int _currentJumpCount;
+
+    private void Awake()
+    {
+        _controller = GetComponent<CharacterController>();
+
+        // Project-wide actions (InputSystem_Actions), which Unity enables automatically.
+        _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
+        _jumpAction = InputSystem.actions.FindAction("Player/Jump", throwIfNotFound: true);
+        _sprintAction = InputSystem.actions.FindAction("Player/Sprint", throwIfNotFound: true);
+
+        _currentStamina = _maxStamina;
+        _currentJumpCount = _jumpCount;
+    }
+
+    private void OnEnable()
+    {
+        // Project-wide actions (InputSystem_Actions), which Unity enables automatically.
+        _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
+        _jumpAction = InputSystem.actions.FindAction("Player/Jump", throwIfNotFound: true);
+        _sprintAction = InputSystem.actions.FindAction("Player/Sprint", throwIfNotFound: true);
+    }
+
+    private void OnDisable()
+    {
+        _moveAction = null;
+        _jumpAction = null;
+        _sprintAction = null;
+    }
+
+    public override void OnStartClient()
+    {
+        // Every player has a camera and AudioListener, so only use our own.
+        _playerCamera.SetActive(IsOwner);
+    }
+
+    private void Update()
+    {
+        // Other players' characters are moved by their NetworkTransform.
+        if (!IsOwner)
+            return;
+
+        Simulate(
+            _moveAction.ReadValue<Vector2>(),
+            transform.eulerAngles.y,
+            _jumpAction.WasPressedThisFrame(),
+            _sprintAction.IsPressed(),
+            Time.deltaTime);
+    }
+
+    /// <summary>
+    /// Moves the character one step. Takes everything it needs as parameters, so it can be
+    /// called from a FishNet [Replicate] method if movement becomes server-authoritative.
+    /// </summary>
+    private void Simulate(Vector2 input, float yaw, bool jump, bool sprint, float delta)
+    {
+        if (_controller.isGrounded)
+        {
+            _currentJumpCount = _jumpCount;
+            if (_verticalVelocity < 0f)
+                _verticalVelocity = GroundedVelocity;
+        }
+        if (_currentJumpCount > 0 && jump) 
+        {
+            _verticalVelocity = _jumpForce;
+            _currentJumpCount--;
+        }
+
+
+        _verticalVelocity += _gravity * delta;
+
+        // Clamp rather than normalize so analog sticks can still walk slowly.
+        input = Vector2.ClampMagnitude(input, 1f);
+        if (_currentStamina <= 0) 
+        {
+            sprint = false;
+        }
+        float speed = sprint ? _moveSpeed * _sprintMultiplier : _moveSpeed;
+
+        _currentStamina = sprint ? _currentStamina - _staminaDrain * delta : Mathf.Clamp(_currentStamina + _staminaRecovery, 0, _maxStamina);
+
+        Vector3 velocity = Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y) * speed;
+        velocity.y = _verticalVelocity;
+
+        _controller.Move(velocity * delta);
+    }
+}
