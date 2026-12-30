@@ -14,8 +14,10 @@ public class UseAbilities : NetworkBehaviour
     [SerializeField] private Transform _camera;
     [Tooltip("Layers the player can aim at.")]
     [SerializeField] private LayerMask _aimLayers = Physics.DefaultRaycastLayers;
-    [Tooltip("How far away to aim when nothing is under the crosshair.")]
+    [Tooltip("Furthest away something can be aimed at.")]
     [SerializeField, Min(1f)] private float _maxAimDistance = 100f;
+    [Tooltip("Where throws cross the crosshair when nothing is under it. Set this to a typical fighting distance.")]
+    [SerializeField, Min(1f)] private float _emptyAimDistance = 20f;
 
     [Header("Abilities (leave empty if unused)")]
     [SerializeField] private AbilityBase _snowballAbility;
@@ -74,7 +76,7 @@ public class UseAbilities : NetworkBehaviour
         float startDistance = Mathf.Max(0f, Vector3.Dot(transform.position - _camera.position, forward));
         Vector3 origin = _camera.position + forward * startDistance;
 
-        Vector3 aimPoint = origin + forward * _maxAimDistance;
+        Vector3 aimPoint = origin + forward * _emptyAimDistance;
         float nearest = _maxAimDistance;
         foreach (RaycastHit hit in Physics.RaycastAll(origin, forward, _maxAimDistance, _aimLayers, QueryTriggerInteraction.Ignore))
         {

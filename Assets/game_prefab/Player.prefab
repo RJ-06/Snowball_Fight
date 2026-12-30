@@ -434,7 +434,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029402714496450
+  _initializedTimestamp: -8584029353917089357
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -539,7 +539,8 @@ MonoBehaviour:
   _aimLayers:
     serializedVersion: 2
     m_Bits: 243
-  _maxAimDistance: 100
+  _maxAimDistance: 35
+  _emptyAimDistance: 15
   _snowballAbility: {fileID: -8769280013073709124}
   _abilityOne: {fileID: 0}
   _abilityTwo: {fileID: 0}
