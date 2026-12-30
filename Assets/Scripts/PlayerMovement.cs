@@ -15,9 +15,9 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField] private float _sprintMultiplier = 1.5f;
     [Tooltip("Stamina meter for sprinting")]
     [SerializeField] private float _maxStamina = 100f;
-    [Tooltip("Stamina drain while sprinting")]
+    [Tooltip("Stamina drained per second while sprinting")]
     [SerializeField] private float _staminaDrain = 10f;
-    [Tooltip("Stamina recovery")]
+    [Tooltip("Stamina recovered per second while not sprinting")]
     [SerializeField] private float _staminaRecovery = 5f;
     [Tooltip("Upward velocity applied when jumping.")]
     [SerializeField] private float _jumpForce = 8f;
@@ -37,8 +37,14 @@ public class PlayerMovement : NetworkBehaviour
     private InputAction _sprintAction;
     private float _verticalVelocity;
     private float _currentStamina;
+    private bool _isExhausted;
 
     private int _currentJumpCount;
+
+    /// <summary>
+    /// Stamina left, from 0 to 1. Only meaningful for the owner, e.g. for UI.
+    /// </summary>
+    public float StaminaFraction => _currentStamina / _maxStamina;
 
     private void Awake()
     {
@@ -111,13 +117,19 @@ public class PlayerMovement : NetworkBehaviour
 
         // Clamp rather than normalize so analog sticks can still walk slowly.
         input = Vector2.ClampMagnitude(input, 1f);
-        if (_currentStamina <= 0) 
-        {
-            sprint = false;
-        }
+
+        // Once empty, sprint must be released first. Otherwise holding it would switch between
+        // sprinting and walking every few frames as stamina trickles back.
+        if (!sprint)
+            _isExhausted = false;
+        else if (_currentStamina <= 0f)
+            _isExhausted = true;
+        sprint &= !_isExhausted;
+
         float speed = sprint ? _moveSpeed * _sprintMultiplier : _moveSpeed;
 
-        _currentStamina = sprint ? _currentStamina - _staminaDrain * delta : Mathf.Clamp(_currentStamina + _staminaRecovery, 0, _maxStamina);
+        float staminaChange = sprint ? -_staminaDrain : _staminaRecovery;
+        _currentStamina = Mathf.Clamp(_currentStamina + staminaChange * delta, 0f, _maxStamina);
 
         Vector3 velocity = Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y) * speed;
         velocity.y = _verticalVelocity;

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -13,9 +14,23 @@ public class PlayerHealth : NetworkBehaviour
 
     private readonly SyncVar<int> _currentHealth = new();
 
+    public int CurrentHealth => _currentHealth.Value;
+
+    /// <summary>
+    /// Raised on the server and every client when health changes, including the first value
+    /// received on spawn. On the host it can be raised twice per change.
+    /// </summary>
+    public event Action HealthChanged;
+
+    private void Awake()
+    {
+        _currentHealth.OnChange += (_, _, _) => HealthChanged?.Invoke();
+    }
+
     public override void OnStartServer()
     {
         _currentHealth.Value = maxHealth;
+        isTeam1 = ServerManager.Clients.Count % 2 == 0;
     }
 
     /// <summary>
