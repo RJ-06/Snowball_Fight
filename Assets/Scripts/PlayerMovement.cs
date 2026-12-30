@@ -56,16 +56,16 @@ public class PlayerMovement : NetworkBehaviour
     private void OnEnable()
     {
         // Project-wide actions (InputSystem_Actions), which Unity enables automatically.
-        _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
-        _jumpAction = InputSystem.actions.FindAction("Player/Jump", throwIfNotFound: true);
-        _sprintAction = InputSystem.actions.FindAction("Player/Sprint", throwIfNotFound: true);
+        _moveAction.Enable();
+        _jumpAction.Enable();
+        _sprintAction.Enable();
     }
 
     private void OnDisable()
     {
-        _moveAction = null;
-        _jumpAction = null;
-        _sprintAction = null;
+        _moveAction.Disable();
+        _jumpAction.Disable();
+        _sprintAction.Disable();
     }
 
     public override void OnStartClient()

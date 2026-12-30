@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 7758676711747932661}
   - component: {fileID: 2874519360482716053}
   - component: {fileID: 8290572686199941541}
+  - component: {fileID: 7229038183375695911}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -178,7 +179,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029833881137784
+  _initializedTimestamp: -8584029474732996073
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,6 +248,23 @@ MonoBehaviour:
   _minScaleHeight: 10
   _minScale: 0.3
   _surfaceOffset: 0.02
+--- !u!114 &7229038183375695911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 621200aa4b2181544b653888619e2504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 0}
+  isTeam1: 0
+  maxHealth: 100
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0
