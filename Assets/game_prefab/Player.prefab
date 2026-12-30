@@ -295,6 +295,8 @@ GameObject:
   - component: {fileID: 3853955699462534604}
   - component: {fileID: -8769280013073709124}
   - component: {fileID: 6304418527730915562}
+  - component: {fileID: 3491190287763292681}
+  - component: {fileID: 7567998650165710579}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -424,6 +426,8 @@ MonoBehaviour:
   - {fileID: 3853955699462534604}
   - {fileID: -8769280013073709124}
   - {fileID: 6304418527730915562}
+  - {fileID: 3491190287763292681}
+  - {fileID: 7567998650165710579}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -434,7 +438,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029349225359926
+  _initializedTimestamp: -8584029321515984466
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -559,7 +563,7 @@ MonoBehaviour:
   _componentIndexCache: 4
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
-  cooldownMax: 1
+  cooldownMax: 0.7
   _snowball: {fileID: 3913724639418871374, guid: d922bdcb14b4aac48964fd94f02999bf, type: 3}
   _throwPoint: {fileID: 1523644266762155881}
   _throwForce: 30
@@ -579,6 +583,55 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
   _hudPrefab: {fileID: 581201883099003068, guid: 6a2ef17a3490e2748bfc5bf7b825205c, type: 3}
+  _overheadUI: {fileID: 7069619229202070439}
+--- !u!114 &3491190287763292681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8cac635f24954048aad3a6ff9110beb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Component.Animating.NetworkAnimator
+  _componentIndexCache: 6
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 7758676711747932661}
+  IgnoredParameters: []
+  _animator: {fileID: 0}
+  _synchronizeWhenDisabled: 0
+  _smoothFloats: 1
+  _interpolation: 2
+  _clientAuthoritative: 1
+  _sendToOwner: 0
+--- !u!114 &7567998650165710579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757c148f7f5bc584c8ae6b2bebe6cdac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimator
+  _componentIndexCache: 7
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 7758676711747932661}
+  _animatorController: {fileID: 9100000, guid: 8b84a61e2d5b43742befcb0d76dcd64d, type: 2}
+  _characterClips:
+  - {fileID: -2493277499941417448, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  - {fileID: -1504929105726005784, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  - {fileID: -5252816984213320552, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  - {fileID: -2993534804863918692, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  - {fileID: 6861445081996442198, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  - {fileID: -3419257869308726280, guid: 4e7d00faee05ff244bbf556e63dd8f24, type: 3}
+  _throwAbility: {fileID: -8769280013073709124}
+  _speedDampTime: 0.1
+  _fallDelay: 0.1
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,7 +790,7 @@ MonoBehaviour:
   _minPitch: -15
   _maxPitch: 70
   _invertPitch: 0
-  _pivotOffset: {x: 0, y: 1, z: 0}
+  _pivotOffset: {x: 0.5, y: 1, z: 0}
   _distance: 2.75
 --- !u!1 &6995246307253611579
 GameObject:

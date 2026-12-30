@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using FishNet.Object;
 
@@ -20,6 +21,11 @@ public abstract class AbilityBase : NetworkBehaviour
     public float CooldownRemaining => Mathf.Max(0f, _nextLocalUse - Time.time);
 
     /// <summary>
+    /// Raised on the owner when a use is requested, e.g. for animations.
+    /// </summary>
+    public event Action Used;
+
+    /// <summary>
     /// Requests a use of this ability. Call on the owner.
     /// </summary>
     /// <param name="aimPoint">World position the player is aiming at.</param>
@@ -29,6 +35,7 @@ public abstract class AbilityBase : NetworkBehaviour
             return;
 
         _nextLocalUse = Time.time + cooldownMax;
+        Used?.Invoke();
         UseServerRpc(aimPoint);
     }
 

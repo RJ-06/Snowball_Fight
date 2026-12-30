@@ -46,6 +46,9 @@ public class PlayerMovement : NetworkBehaviour
     /// </summary>
     public float StaminaFraction => _currentStamina / _maxStamina;
 
+    public float WalkSpeed => _moveSpeed;
+    public float SprintSpeed => _moveSpeed * _sprintMultiplier;
+
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
