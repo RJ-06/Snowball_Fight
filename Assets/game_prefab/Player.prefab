@@ -31,6 +31,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7717650218104741016}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3199502856042231613
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1523644266762155881}
+  m_Layer: 0
+  m_Name: SnowballThrowPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1523644266762155881
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3199502856042231613}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.25, z: 0.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2140884414073383836}
+  m_Father: {fileID: 7717650218104741016}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5142482783423040600
 GameObject:
   m_ObjectHideFlags: 0
@@ -46,6 +78,8 @@ GameObject:
   - component: {fileID: 2874519360482716053}
   - component: {fileID: 8290572686199941541}
   - component: {fileID: 7229038183375695911}
+  - component: {fileID: 3853955699462534604}
+  - component: {fileID: -8769280013073709124}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -70,6 +104,7 @@ Transform:
   - {fileID: 3791805629100445535}
   - {fileID: 2224756566384533759}
   - {fileID: 3650917428851306274}
+  - {fileID: 1523644266762155881}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &8037583515905619706
@@ -169,6 +204,9 @@ MonoBehaviour:
   NetworkBehaviours:
   - {fileID: 5871690622033581225}
   - {fileID: 2874519360482716053}
+  - {fileID: 7229038183375695911}
+  - {fileID: 3853955699462534604}
+  - {fileID: -8769280013073709124}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -179,7 +217,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029474732996073
+  _initializedTimestamp: -8584029402714496450
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -260,11 +298,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 621200aa4b2181544b653888619e2504, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  _componentIndexCache: 255
+  _componentIndexCache: 2
   _addedNetworkObject: {fileID: 7758676711747932661}
-  _networkObjectCache: {fileID: 0}
-  isTeam1: 0
+  _networkObjectCache: {fileID: 7758676711747932661}
+  isTeam1: 1
   maxHealth: 100
+--- !u!114 &3853955699462534604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fff3534b66ce5024eb2344a255380780, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UseAbilities
+  _componentIndexCache: 3
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 7758676711747932661}
+  _camera: {fileID: 3791805629100445535}
+  _aimLayers:
+    serializedVersion: 2
+    m_Bits: 243
+  _maxAimDistance: 100
+  _snowballAbility: {fileID: -8769280013073709124}
+  _abilityOne: {fileID: 0}
+  _abilityTwo: {fileID: 0}
+--- !u!114 &-8769280013073709124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e88ee648bfd63d45b310bc8428e3ef9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShootSnowball
+  _componentIndexCache: 4
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 7758676711747932661}
+  cooldownMax: 1
+  _snowball: {fileID: 3913724639418871374, guid: d922bdcb14b4aac48964fd94f02999bf, type: 3}
+  _throwPoint: {fileID: 1523644266762155881}
+  _throwForce: 30
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0
@@ -294,7 +374,7 @@ Transform:
   m_GameObject: {fileID: 5706197474736219738}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -2.75}
+  m_LocalPosition: {x: 0, y: 0.75, z: -2.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -333,7 +413,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 40
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -517,6 +597,37 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &7656802789966850101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2140884414073383836}
+  m_Layer: 0
+  m_Name: AbilityCastPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2140884414073383836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656802789966850101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.25, z: 0.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1523644266762155881}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &6517832487582139118
 PrefabInstance:
   m_ObjectHideFlags: 0

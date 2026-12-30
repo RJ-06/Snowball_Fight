@@ -21,9 +21,11 @@ public class Projectile : NetworkBehaviour
     /// <summary>
     /// Call on the server after Instantiate, once direction is set, and before Spawn.
     /// </summary>
-    public void Launch(bool team1)
+    public void Launch(bool team1, Vector3 dir, float force)
     {
         isTeam1 = team1;
+        direction = dir;
+        projectileForce = force;
         _rb.AddForce(projectileForce * direction.normalized,  ForceMode.Impulse);
     }
 
@@ -37,6 +39,16 @@ public class Projectile : NetworkBehaviour
     public override void OnStopServer()
     {
         CancelInvoke(nameof(Expire));
+    }
+
+    // The server decides every hit, so clients only display the ball. Without this, their copy
+    // would run its own physics and bump into the thrower, since IgnoreCollision isn't networked.
+    public override void OnStartClient()
+    {
+        if (IsServerInitialized) return; // The host uses the server's copy.
+
+        _rb.isKinematic = true;
+        GetComponent<Collider>().enabled = false;
     }
 
     private void Expire()
