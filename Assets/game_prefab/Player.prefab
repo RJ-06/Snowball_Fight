@@ -363,9 +363,9 @@ MonoBehaviour:
   _componentIndexCache: 0
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
-  _moveSpeed: 8
-  _sprintMultiplier: 1.5
-  _maxStamina: 50
+  _moveSpeed: 4
+  _sprintMultiplier: 2
+  _maxStamina: 30
   _staminaDrain: 8
   _staminaRecovery: 10
   _jumpForce: 14
@@ -434,7 +434,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029353917089357
+  _initializedTimestamp: -8584029349225359926
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -120,13 +120,13 @@ public class PlayerMovement : NetworkBehaviour
 
         // Once empty, sprint must be released first. Otherwise holding it would switch between
         // sprinting and walking every few frames as stamina trickles back.
-        if (!sprint)
+        if (!sprint && _currentStamina == _maxStamina)
             _isExhausted = false;
         else if (_currentStamina <= 0f)
             _isExhausted = true;
         sprint &= !_isExhausted;
 
-        float speed = sprint ? _moveSpeed * _sprintMultiplier : _moveSpeed;
+        float speed = (sprint) ? _moveSpeed * _sprintMultiplier : _moveSpeed;
 
         float staminaChange = sprint ? -_staminaDrain : _staminaRecovery;
         _currentStamina = Mathf.Clamp(_currentStamina + staminaChange * delta, 0f, _maxStamina);
