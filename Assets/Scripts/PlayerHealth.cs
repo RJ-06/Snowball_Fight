@@ -43,6 +43,7 @@ public class PlayerHealth : NetworkBehaviour
             return;
 
         _currentHealth.Value = Mathf.Clamp(_currentHealth.Value + healthChange, 0, maxHealth);
+        Debug.Log(_currentHealth.Value);
         if (_currentHealth.Value <= 0)
             Die();
     }
@@ -50,6 +51,7 @@ public class PlayerHealth : NetworkBehaviour
     [Server]
     private void Die()
     {
+        Debug.Log("dead");
         //TODO
     }
 }

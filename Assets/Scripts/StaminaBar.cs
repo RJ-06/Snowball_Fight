@@ -9,7 +9,17 @@ public class StaminaBar : MonoBehaviour
 {
     [SerializeField] private Slider _slider;
 
+    [SerializeField] private Color colorWhileRegular;
+    [SerializeField] private Color colorWhileExhausted;
+
     private PlayerMovement _movement;
+    private Image _fillImage;
+
+    private void Awake()
+    {
+        if (_slider != null && _slider.fillRect != null)
+            _fillImage = _slider.fillRect.GetComponent<Image>();
+    }
 
     /// <summary>
     /// Sets whose stamina to show.
@@ -27,6 +37,8 @@ public class StaminaBar : MonoBehaviour
 
         float stamina = _movement.StaminaFraction;
         _slider.normalizedValue = stamina;
+        if (_fillImage != null)
+            _fillImage.color = _movement.IsExhausted ? colorWhileExhausted : colorWhileRegular;
 
         // A slider's fill keeps a small minimum width, so hide it when there is no stamina left.
         if (_slider.fillRect != null)

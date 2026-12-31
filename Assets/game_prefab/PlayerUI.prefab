@@ -178,6 +178,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StaminaBar
   _slider: {fileID: 3990353727313796593}
+  colorWhileRegular: {r: 0.18687879, g: 0.70440245, b: 0, a: 1}
+  colorWhileExhausted: {r: 0.27161562, g: 0.45911938, b: 0, a: 1}
 --- !u!1 &581201883099003068
 GameObject:
   m_ObjectHideFlags: 0

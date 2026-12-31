@@ -28,6 +28,8 @@ public class PlayerMovement : NetworkBehaviour
     [Tooltip("This player's camera object. Leave it disabled in the prefab; only the owner's is turned on.")]
     [SerializeField] private GameObject _playerCamera;
 
+    [HideInInspector] public bool isExhausted { get; private set; }
+
     // Small downward velocity that keeps isGrounded reliable while standing.
     private const float GroundedVelocity = -2f;
 
@@ -45,6 +47,7 @@ public class PlayerMovement : NetworkBehaviour
     /// Stamina left, from 0 to 1. Only meaningful for the owner, e.g. for UI.
     /// </summary>
     public float StaminaFraction => _currentStamina / _maxStamina;
+    public bool IsExhausted => _isExhausted;
 
     public float WalkSpeed => _moveSpeed;
     public float SprintSpeed => _moveSpeed * _sprintMultiplier;
