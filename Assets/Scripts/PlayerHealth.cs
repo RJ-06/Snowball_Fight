@@ -8,7 +8,7 @@ using FishNet.Object.Synchronizing;
 /// </summary>
 public class PlayerHealth : NetworkBehaviour
 {
-    [Tooltip("Which team this player is on. Not synced, so set it on the server.")]
+    [Tooltip("Which team this player is on. Not synced; MatchSpawner sets it on the server.")]
     public bool isTeam1;
     [Min(1)] public int maxHealth = 100;
 
@@ -30,7 +30,6 @@ public class PlayerHealth : NetworkBehaviour
     public override void OnStartServer()
     {
         _currentHealth.Value = maxHealth;
-        isTeam1 = ServerManager.Clients.Count % 2 == 0;
     }
 
     /// <summary>
