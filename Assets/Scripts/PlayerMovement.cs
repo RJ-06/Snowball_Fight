@@ -17,6 +17,8 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField] private float _maxStamina = 100f;
     [Tooltip("Stamina drained per second while sprinting")]
     [SerializeField] private float _staminaDrain = 10f;
+    [Tooltip("Stamina used for jumps after the first")]
+    [SerializeField] private float _doubleJumpStaminaCost = 20f;
     [Tooltip("Stamina recovered per second while not sprinting")]
     [SerializeField] private float _staminaRecovery = 5f;
     [Tooltip("Upward velocity applied when jumping.")]
@@ -112,10 +114,24 @@ public class PlayerMovement : NetworkBehaviour
             if (_verticalVelocity < 0f)
                 _verticalVelocity = GroundedVelocity;
         }
-        if (_currentJumpCount > 0 && jump) 
+        if (_currentJumpCount > 0 && jump)
         {
-            _verticalVelocity = _jumpForce;
-            _currentJumpCount--;
+            
+            if (_currentJumpCount != _jumpCount)
+            {
+                if(_currentStamina >= _doubleJumpStaminaCost)
+                {
+                    _verticalVelocity = _jumpForce;
+                    _currentJumpCount--;
+                    _currentStamina -= _doubleJumpStaminaCost;
+                }
+            }
+            else 
+            {
+                _verticalVelocity = _jumpForce;
+                _currentJumpCount--;
+            }
+            
         }
 
 
