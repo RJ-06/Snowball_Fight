@@ -115,7 +115,8 @@ public class ScoreManager : NetworkBehaviour
     }
 
     /// <summary>
-    /// Sends every player back to their team's spawn and the flag to its reset position. Revives dead players.
+    /// Sends every player back to their team's spawn and the flag to its reset position. Revives dead players
+    /// and ends temporary effects.
     /// </summary>
     [Server]
     public void ResetRound()
@@ -128,6 +129,7 @@ public class ScoreManager : NetworkBehaviour
 
             player.ReturnToSpawn();
             player.GetComponent<PlayerHealth>().Revive();
+            player.GetComponent<PlayerEffects>().ClearEffects();
         }
 
         _flag.transform.SetPositionAndRotation(_flagResetPosition.position, _flagResetPosition.rotation);

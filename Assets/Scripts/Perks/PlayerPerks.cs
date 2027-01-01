@@ -8,6 +8,7 @@ using FishNet.Object.Synchronizing;
 /// The perks a player has collected. Only the server adds or removes them; the list is synced, and
 /// every machine makes its own copies of the perks in it.
 /// </summary>
+[RequireComponent(typeof(PlayerEffects))]
 public class PlayerPerks : NetworkBehaviour
 {
     [SerializeField] private PerkLibrary _library;
@@ -17,6 +18,7 @@ public class PlayerPerks : NetworkBehaviour
     [SerializeField] private List<Perk> _perks = new();
 
     private readonly SyncList<int> _perkIds = new();
+    private PlayerEffects _effects;
 
     /// <summary>
     /// This player's perks in the order they got them, with one entry per stack. Correct on every machine.
@@ -30,6 +32,7 @@ public class PlayerPerks : NetworkBehaviour
 
     private void Awake()
     {
+        _effects = GetComponent<PlayerEffects>();
         _perks.Clear();
         _perkIds.OnChange += (_, _, _, _, _) => MatchPerksToIds();
 
@@ -100,7 +103,7 @@ public class PlayerPerks : NetworkBehaviour
     }
 
     /// <summary>
-    /// Applies every perk to a stat. Flat changes are added first, then each percentage multiplies
+    /// Applies every perk and temporary effect to a stat. Flat changes are added first, then each percentage multiplies
     /// the result, so stacking reductions gets close to zero without reaching it.
     /// </summary>
     public float GetStat(StatType stat, float baseValue)
@@ -108,15 +111,13 @@ public class PlayerPerks : NetworkBehaviour
         float flat = 0f;
         float multiplier = 1f;
         foreach (Perk perk in _perks)
-        {
-            foreach (StatModifier modifier in perk.Modifiers)
-            {
-                if (modifier.stat != stat)
-                    continue;
+            StatModifier.Accumulate(perk.Modifiers, stat, ref flat, ref multiplier);
 
-                flat += modifier.flat;
-                multiplier *= Mathf.Max(0f, 1f + modifier.percent / 100f);
-            }
+        // Null until Awake, when there are no effects yet.
+        if (_effects != null)
+        {
+            foreach (Effect effect in _effects.Effects)
+                StatModifier.Accumulate(effect.Modifiers, stat, ref flat, ref multiplier);
         }
 
         return (baseValue + flat) * multiplier;

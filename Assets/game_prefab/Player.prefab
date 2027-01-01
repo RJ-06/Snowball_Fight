@@ -439,6 +439,7 @@ GameObject:
   - component: {fileID: 4948594333070391208}
   - component: {fileID: 6120384750912846377}
   - component: {fileID: 8891471977981395420}
+  - component: {fileID: 7877091710500162157}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -869,6 +870,23 @@ MonoBehaviour:
   _library: {fileID: 11400000, guid: 2cf0d6a904d9b524aaf543ff5a816751, type: 2}
   _startingPerks: []
   _perks: []
+--- !u!114 &7877091710500162157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f9290fc75fb5243b930b2e152cd2de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerEffects
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 0}
+  _library: {fileID: 11400000, guid: 88739ea647365bf40b605253d8382bd5, type: 2}
+  _effects: []
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0

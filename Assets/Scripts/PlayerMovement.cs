@@ -61,8 +61,8 @@ public class PlayerMovement : NetworkBehaviour
     public float StaminaFraction => _currentStamina / _maxStamina;
     public bool IsExhausted => _isExhausted;
 
-    public float WalkSpeed => _moveSpeed;
-    public float SprintSpeed => _moveSpeed * _sprintMultiplier;
+    public float WalkSpeed => Mathf.Max(0f, _perks.GetStat(StatType.MoveSpeed, _moveSpeed));
+    public float SprintSpeed => WalkSpeed * _sprintMultiplier;
 
     private void Awake()
     {
@@ -194,7 +194,7 @@ public class PlayerMovement : NetworkBehaviour
             _isExhausted = true;
         sprint &= !_isExhausted;
 
-        float speed = (sprint) ? _moveSpeed * _sprintMultiplier : _moveSpeed;
+        float speed = sprint ? SprintSpeed : WalkSpeed;
 
         float staminaChange = sprint ? -_staminaDrain : _perks.GetStat(StatType.StaminaRecovery, _staminaRecovery);
         _currentStamina = Mathf.Clamp(_currentStamina + staminaChange * delta, 0f, _maxStamina);
