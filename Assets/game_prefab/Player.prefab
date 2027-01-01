@@ -510,9 +510,9 @@ MonoBehaviour:
   _sprintMultiplier: 2
   _maxStamina: 30
   _staminaDrain: 8
-  _doubleJumpStaminaCost: 20
+  _doubleJumpStaminaCost: 8
   _staminaRecovery: 10
-  _jumpForce: 14
+  _jumpForce: 9
   _jumpCount: 2
   _gravity: -20
   _playerCamera: {fileID: 5706197474736219738}
@@ -570,6 +570,9 @@ MonoBehaviour:
   - {fileID: 6304418527730915562}
   - {fileID: 3491190287763292681}
   - {fileID: 7567998650165710579}
+  - {fileID: 6546621387144478653}
+  - {fileID: 2095775117077167387}
+  - {fileID: 4948594333070391208}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -580,7 +583,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029321515984466
+  _initializedTimestamp: -8584028207563985176
 --- !u!114 &2874519360482716053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -705,7 +708,7 @@ MonoBehaviour:
   _componentIndexCache: 4
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
-  cooldownMax: 0.7
+  cooldownMax: 0.6
   _snowball: {fileID: 3913724639418871374, guid: d922bdcb14b4aac48964fd94f02999bf, type: 3}
   _throwPoint: {fileID: 1523644266762155881}
   _throwForce: 30
@@ -786,9 +789,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c346b6b29e4210b40ba08b78a9bde66e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hypothermia
-  _componentIndexCache: 255
+  _componentIndexCache: 8
   _addedNetworkObject: {fileID: 7758676711747932661}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 7758676711747932661}
   hypothermiaDamage: 2
   timeBetweenDamage: 0.5
   timeToStartHealing: 1
@@ -805,9 +808,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2707fdeca0373b643a5c1dc34295aede, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerName
-  _componentIndexCache: 255
+  _componentIndexCache: 9
   _addedNetworkObject: {fileID: 7758676711747932661}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 7758676711747932661}
   _label: {fileID: 5097205004190666608}
 --- !u!114 &4948594333070391208
 MonoBehaviour:
@@ -821,9 +824,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cf2a857dec7d43a12947f2ecd3a4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HoldObject
-  _componentIndexCache: 255
+  _componentIndexCache: 10
   _addedNetworkObject: {fileID: 7758676711747932661}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 7758676711747932661}
   _damageCap: 30
   _holdPosition: {fileID: 8894649297604813650}
   _grabbableString: Grabbable
@@ -1013,7 +1016,7 @@ Transform:
   m_GameObject: {fileID: 6425437897420566934}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.75, y: 0.25, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -0.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
