@@ -437,6 +437,7 @@ GameObject:
   - component: {fileID: 6546621387144478653}
   - component: {fileID: 2095775117077167387}
   - component: {fileID: 4948594333070391208}
+  - component: {fileID: 6120384750912846377}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -573,6 +574,7 @@ MonoBehaviour:
   - {fileID: 6546621387144478653}
   - {fileID: 2095775117077167387}
   - {fileID: 4948594333070391208}
+  - {fileID: 6120384750912846377}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -831,6 +833,22 @@ MonoBehaviour:
   _holdPosition: {fileID: 8894649297604813650}
   _grabbableString: Grabbable
   _timeTillCanGrabAgain: 3
+--- !u!114 &6120384750912846377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c81e8c8c935543c7bfa3e67d63ee34fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+  _componentIndexCache: 11
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 7758676711747932661}
+  _damageForKillCredit: 30
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0

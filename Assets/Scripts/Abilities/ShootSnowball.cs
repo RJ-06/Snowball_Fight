@@ -5,6 +5,7 @@ using UnityEngine;
 /// </summary>
 [RequireComponent(typeof(UseAbilities))]
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerStats))]
 public class ShootSnowball : AbilityBase
 {
     [Tooltip("Snowball prefab. Needs a NetworkObject and NetworkTransform.")]
@@ -16,11 +17,13 @@ public class ShootSnowball : AbilityBase
 
     private UseAbilities _abilities;
     private CharacterController _controller;
+    private PlayerStats _stats;
 
     private void Awake()
     {
         _abilities = GetComponent<UseAbilities>();
         _controller = GetComponent<CharacterController>();
+        _stats = GetComponent<PlayerStats>();
     }
 
     protected override void OnUse(Vector3 aimPoint)
@@ -33,7 +36,7 @@ public class ShootSnowball : AbilityBase
         // Aim from the hand, which is below and in front of the camera, and allow for gravity.
         float speed = _throwForce / ball.GetComponent<Rigidbody>().mass;
         Vector3 direction = GetArcDirection(_throwPoint.position, aimPoint, speed);
-        ball.Launch(_abilities.isTeam1, direction, _throwForce);
+        ball.Launch(_stats, _abilities.isTeam1, direction, _throwForce);
         Spawn(ball.gameObject);
     }
 

@@ -7,6 +7,7 @@ using FishNet.Object.Synchronizing;
 /// <summary>
 /// Player health. Only the server changes it; the SyncVar sends the value to clients.
 /// </summary>
+[RequireComponent(typeof(PlayerStats))]
 public class PlayerHealth : NetworkBehaviour
 {
     [Tooltip("Which team this player is on. Not synced; MatchSpawner sets it on the server.")]
@@ -17,6 +18,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private readonly SyncVar<int> _currentHealth = new();
     private Coroutine _respawnRoutine;
+    private PlayerStats _stats;
 
     public int CurrentHealth => _currentHealth.Value;
     public bool IsDead => CurrentHealth <= 0;
@@ -35,6 +37,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private void Awake()
     {
+        _stats = GetComponent<PlayerStats>();
         _currentHealth.OnChange += (_, _, _) => HealthChanged?.Invoke();
     }
 
@@ -48,34 +51,47 @@ public class PlayerHealth : NetworkBehaviour
     /// Adds to health; pass a negative value for damage. Does nothing once the player is dead.
     /// </summary>
     [Server]
-    public void IncrementHealth(int healthChange)
+    public void IncrementHealth(int healthChange) => ChangeHealth(healthChange, null);
+
+    // The attacker is whoever caused the change, or null if it wasn't a player.
+    private void ChangeHealth(int healthChange, PlayerStats attacker)
     {
-        if (_currentHealth.Value <= 0)
+        int oldHealth = _currentHealth.Value;
+        if (oldHealth <= 0)
             return;
 
-        _currentHealth.Value = Mathf.Clamp(_currentHealth.Value + healthChange, 0, maxHealth);
-        Debug.Log(_currentHealth.Value);
-        if (_currentHealth.Value <= 0)
-            Die();
+        int newHealth = Mathf.Clamp(oldHealth + healthChange, 0, maxHealth);
+        _currentHealth.Value = newHealth;
+        Debug.Log(newHealth);
+
+        if (newHealth > oldHealth)
+            _stats.RecordHeal(maxHealth - newHealth);
+        else if (attacker != null)
+            _stats.RecordDamage(attacker, oldHealth - newHealth);
+
+        if (newHealth <= 0)
+            Die(attacker);
     }
 
     /// <summary>
     /// Damages the player and adds to SnowballDamageTaken. Does nothing once the player is dead.
     /// </summary>
+    /// <param name="attacker">Who threw the snowball, so they can be credited with a kill.</param>
     [Server]
-    public void TakeSnowballDamage(int damage)
+    public void TakeSnowballDamage(int damage, PlayerStats attacker)
     {
         if (_currentHealth.Value <= 0)
             return;
 
         // Count it first, so the total is already updated when HealthChanged is raised.
         SnowballDamageTaken += damage;
-        IncrementHealth(-damage);
+        ChangeHealth(-damage, attacker);
     }
 
     [Server]
-    private void Die()
+    private void Die(PlayerStats attacker)
     {
+        _stats.RecordDeath(attacker);
         _respawnRoutine = StartCoroutine(RespawnAfterDelay());
     }
 

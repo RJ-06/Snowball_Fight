@@ -12,6 +12,7 @@ public class Projectile : NetworkBehaviour
 
     private Rigidbody _rb;
     private bool _hasHit;
+    private PlayerStats _thrower;
 
     private void Awake()
     {
@@ -21,8 +22,9 @@ public class Projectile : NetworkBehaviour
     /// <summary>
     /// Call on the server after Instantiate, once direction is set, and before Spawn.
     /// </summary>
-    public void Launch(bool team1, Vector3 dir, float force)
+    public void Launch(PlayerStats thrower, bool team1, Vector3 dir, float force)
     {
+        _thrower = thrower;
         isTeam1 = team1;
         direction = dir;
         projectileForce = force;
@@ -66,7 +68,7 @@ public class Projectile : NetworkBehaviour
         {
             if(pHealth.isTeam1 != isTeam1)
             {
-                pHealth.TakeSnowballDamage(_damage);
+                pHealth.TakeSnowballDamage(_damage, _thrower);
             }
         }
 
