@@ -276,7 +276,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4280883732
   m_fontColor: {r: 0.08, g: 0.1, b: 0.16, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -289,12 +289,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12
+  m_fontSize: 78
   m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -508,6 +508,7 @@ MonoBehaviour:
   _sprintMultiplier: 2
   _maxStamina: 30
   _staminaDrain: 8
+  _doubleJumpStaminaCost: 20
   _staminaRecovery: 10
   _jumpForce: 14
   _jumpCount: 2
@@ -1117,7 +1118,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
