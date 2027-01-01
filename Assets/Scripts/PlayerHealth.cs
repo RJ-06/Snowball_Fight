@@ -17,6 +17,12 @@ public class PlayerHealth : NetworkBehaviour
     public int CurrentHealth => _currentHealth.Value;
 
     /// <summary>
+    /// Total snowball damage taken since spawning. Never goes down, so to measure damage over a
+    /// period, save it at the start and subtract. Only correct on the server.
+    /// </summary>
+    public int SnowballDamageTaken { get; private set; }
+
+    /// <summary>
     /// Raised on the server and every client when health changes, including the first value
     /// received on spawn. On the host it can be raised twice per change.
     /// </summary>
@@ -30,6 +36,7 @@ public class PlayerHealth : NetworkBehaviour
     public override void OnStartServer()
     {
         _currentHealth.Value = maxHealth;
+        SnowballDamageTaken = 0;
     }
 
     /// <summary>
@@ -45,6 +52,20 @@ public class PlayerHealth : NetworkBehaviour
         Debug.Log(_currentHealth.Value);
         if (_currentHealth.Value <= 0)
             Die();
+    }
+
+    /// <summary>
+    /// Damages the player and adds to SnowballDamageTaken. Does nothing once the player is dead.
+    /// </summary>
+    [Server]
+    public void TakeSnowballDamage(int damage)
+    {
+        if (_currentHealth.Value <= 0)
+            return;
+
+        // Count it first, so the total is already updated when HealthChanged is raised.
+        SnowballDamageTaken += damage;
+        IncrementHealth(-damage);
     }
 
     [Server]

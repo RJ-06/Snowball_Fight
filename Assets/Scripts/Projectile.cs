@@ -66,7 +66,7 @@ public class Projectile : NetworkBehaviour
         {
             if(pHealth.isTeam1 != isTeam1)
             {
-                pHealth.IncrementHealth(-_damage);
+                pHealth.TakeSnowballDamage(_damage);
             }
         }
 
