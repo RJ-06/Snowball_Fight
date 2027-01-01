@@ -51,7 +51,7 @@ public class UseAbilities : NetworkBehaviour
         bool isLocked = Cursor.lockState == CursorLockMode.Locked;
         bool canUse = isLocked && _cursorWasLocked;
         _cursorWasLocked = isLocked;
-        if (!canUse)
+        if (!canUse || _health.IsDead)
             return;
 
         TryUse(_throwSnowball, _snowballAbility);

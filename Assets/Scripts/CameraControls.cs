@@ -72,6 +72,14 @@ public class CameraControls : MonoBehaviour
             pitchRotation);
     }
 
+    /// <summary>
+    /// Turns the player and camera to face a direction, in degrees.
+    /// </summary>
+    public void SetYaw(float yaw)
+    {
+        _yaw = yaw;
+    }
+
     private void ReadLook()
     {
         Vector2 look = _lookAction.ReadValue<Vector2>();

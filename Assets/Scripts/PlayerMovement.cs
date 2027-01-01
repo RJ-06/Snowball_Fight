@@ -1,3 +1,5 @@
+using FishNet.Component.Transforming;
+using FishNet.Connection;
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +9,7 @@ using UnityEngine.InputSystem;
 /// NetworkTransform (set to Client Authoritative) syncs it to everyone else.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerHealth))]
 public class PlayerMovement : NetworkBehaviour
 {
     [Tooltip("Walking speed in units per second.")]
@@ -36,6 +39,7 @@ public class PlayerMovement : NetworkBehaviour
     private const float GroundedVelocity = -2f;
 
     private CharacterController _controller;
+    private PlayerHealth _health;
     private InputAction _moveAction;
     private InputAction _jumpAction;
     private InputAction _sprintAction;
@@ -44,6 +48,10 @@ public class PlayerMovement : NetworkBehaviour
     private bool _isExhausted;
 
     private int _currentJumpCount;
+
+    // Server only. Where this player spawned.
+    private Vector3 _startPosition;
+    private Quaternion _startRotation;
 
     /// <summary>
     /// Stamina left, from 0 to 1. Only meaningful for the owner, e.g. for UI.
@@ -57,6 +65,7 @@ public class PlayerMovement : NetworkBehaviour
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        _health = GetComponent<PlayerHealth>();
 
         // Project-wide actions (InputSystem_Actions), which Unity enables automatically.
         _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
@@ -82,6 +91,12 @@ public class PlayerMovement : NetworkBehaviour
         _sprintAction.Disable();
     }
 
+    public override void OnStartServer()
+    {
+        _startPosition = transform.position;
+        _startRotation = transform.rotation;
+    }
+
     public override void OnStartClient()
     {
         // Every player has a camera and AudioListener, so only use our own.
@@ -94,12 +109,40 @@ public class PlayerMovement : NetworkBehaviour
         if (!IsOwner)
             return;
 
+        // Dead players can't move, but still fall if they died in the air.
+        bool canMove = !_health.IsDead;
         Simulate(
-            _moveAction.ReadValue<Vector2>(),
+            canMove ? _moveAction.ReadValue<Vector2>() : Vector2.zero,
             transform.eulerAngles.y,
-            _jumpAction.WasPressedThisFrame(),
-            _sprintAction.IsPressed(),
+            canMove && _jumpAction.WasPressedThisFrame(),
+            canMove && _sprintAction.IsPressed(),
             Time.deltaTime);
+    }
+
+    /// <summary>
+    /// Sends the player to their team's current spawn, or to where they first spawned if it has none.
+    /// </summary>
+    [Server]
+    public void ReturnToSpawn()
+    {
+        if (ScoreManager.instance != null && ScoreManager.instance.TryGetSpawnPoint(_health.isTeam1, out Transform point))
+            TeleportOwner(Owner, point.position, point.rotation);
+        else
+            TeleportOwner(Owner, _startPosition, _startRotation);
+    }
+
+    // The owner controls their own position, so the server has to ask them to move.
+    [TargetRpc]
+    private void TeleportOwner(NetworkConnection owner, Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+        // Otherwise the CharacterController can move back to its old position. Disabling it instead
+        // would skip OnTriggerExit, leaving the player protected by a torch they are no longer near.
+        Physics.SyncTransforms();
+
+        _verticalVelocity = 0f;
+        _playerCamera.GetComponent<CameraControls>().SetYaw(rotation.eulerAngles.y);
+        GetComponent<NetworkTransform>().Teleport(); // Otherwise others see them slide there.
     }
 
     /// <summary>

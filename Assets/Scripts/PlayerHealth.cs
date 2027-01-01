@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -11,10 +12,14 @@ public class PlayerHealth : NetworkBehaviour
     [Tooltip("Which team this player is on. Not synced; MatchSpawner sets it on the server.")]
     public bool isTeam1;
     [Min(1)] public int maxHealth = 100;
+    [Tooltip("Seconds between dying and respawning.")]
+    [SerializeField, Min(0f)] private float _respawnDelay = 3f;
 
     private readonly SyncVar<int> _currentHealth = new();
+    private Coroutine _respawnRoutine;
 
     public int CurrentHealth => _currentHealth.Value;
+    public bool IsDead => CurrentHealth <= 0;
 
     /// <summary>
     /// Total snowball damage taken since spawning. Never goes down, so to measure damage over a
@@ -71,7 +76,30 @@ public class PlayerHealth : NetworkBehaviour
     [Server]
     private void Die()
     {
-        Debug.Log("dead");
-        //TODO
+        _respawnRoutine = StartCoroutine(RespawnAfterDelay());
+    }
+
+    private IEnumerator RespawnAfterDelay()
+    {
+        yield return new WaitForSeconds(_respawnDelay);
+
+        // Move first, so they aren't alive again where they died.
+        GetComponent<PlayerMovement>().ReturnToSpawn();
+        Revive();
+    }
+
+    /// <summary>
+    /// Brings a dead player back at full health, cancelling any respawn still to come. Does nothing to living players.
+    /// </summary>
+    [Server]
+    public void Revive()
+    {
+        if (!IsDead)
+            return;
+
+        if (_respawnRoutine != null)
+            StopCoroutine(_respawnRoutine);
+        _respawnRoutine = null;
+        _currentHealth.Value = maxHealth;
     }
 }

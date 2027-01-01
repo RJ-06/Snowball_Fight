@@ -105,9 +105,14 @@ public class MatchSpawner : MonoBehaviour
         bool isTeam1 = IsTeam1Smaller();
         _teams[connection] = isTeam1;
 
-        Transform spawn = isTeam1
-            ? _team1Spawns[_nextTeam1Spawn++ % _team1Spawns.Length]
-            : _team2Spawns[_nextTeam2Spawn++ % _team2Spawns.Length];
+        // The team spawn lists are only used if the goals have no spawn positions.
+        Transform spawn = null;
+        if (ScoreManager.instance == null || !ScoreManager.instance.TryGetSpawnPoint(isTeam1, out spawn))
+        {
+            spawn = isTeam1
+                ? _team1Spawns[_nextTeam1Spawn++ % _team1Spawns.Length]
+                : _team2Spawns[_nextTeam2Spawn++ % _team2Spawns.Length];
+        }
 
         NetworkObject player = _manager.GetPooledInstantiated(_playerPrefab, spawn.position, spawn.rotation, true);
         player.GetComponent<PlayerHealth>().isTeam1 = isTeam1;

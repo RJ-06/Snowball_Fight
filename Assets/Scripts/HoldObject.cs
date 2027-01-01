@@ -27,7 +27,7 @@ public class HoldObject : NetworkBehaviour
 
     private readonly SyncVar<NetworkObject> _heldObject = new();
 
-    private bool _isGrabbing => _heldObject.Value != null;
+    public bool IsHolding => _heldObject.Value != null;
     private int _damageTakenAtGrab;
     private float _canGrabTime;
     private NetworkObject _objectInRange;
@@ -58,27 +58,27 @@ public class HoldObject : NetworkBehaviour
     // The player is leaving, so put the object down instead of leaving it marked as held.
     public override void OnStopServer()
     {
-        if (_isGrabbing)
+        if (IsHolding)
             ReleaseObject(_heldObject.Value);
     }
 
     // Follows instead of parenting, so the object isn't destroyed along with the player.
     private void LateUpdate()
     {
-        if (_isGrabbing)
+        if (IsHolding)
             _heldObject.Value.transform.SetPositionAndRotation(_holdPosition.position, _holdPosition.rotation);
     }
 
     private void OnGrabPressed(InputAction.CallbackContext context)
     {
-        if (IsOwner && !_isGrabbing && Cursor.lockState == CursorLockMode.Locked)
+        if (IsOwner && !IsHolding && Cursor.lockState == CursorLockMode.Locked)
             GrabObject();
     }
 
     [ServerRpc]
     void GrabObject() 
     {
-        if (_isGrabbing || _objectInRange == null || Time.time < _canGrabTime || _health.CurrentHealth <= 0)
+        if (IsHolding || _objectInRange == null || Time.time < _canGrabTime || _health.CurrentHealth <= 0)
             return;
 
         // Add returns false if another player is already holding it.
@@ -89,9 +89,15 @@ public class HoldObject : NetworkBehaviour
         _heldObject.Value = _objectInRange;
     }
 
+    /// <summary>
+    /// Puts down whatever is being held, if anything, and starts the cooldown.
+    /// </summary>
     [Server]
-    void DropObject() 
+    public void DropObject() 
     {
+        if (!IsHolding)
+            return;
+
         NetworkObject dropped = _heldObject.Value;
         _heldObject.Value = null;
         _canGrabTime = Time.time + _timeTillCanGrabAgain;
@@ -121,7 +127,7 @@ public class HoldObject : NetworkBehaviour
     // Drops the object at the damage cap, or if the player dies from any cause.
     private void OnHealthChanged()
     {
-        if (!IsServerStarted || !_isGrabbing)
+        if (!IsServerStarted || !IsHolding)
             return;
 
         int damageWhileHolding = _health.SnowballDamageTaken - _damageTakenAtGrab;
