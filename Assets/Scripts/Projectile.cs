@@ -12,7 +12,20 @@ public class Projectile : NetworkBehaviour
 
     private Rigidbody _rb;
     private bool _hasHit;
-    private PlayerStats _thrower;
+
+    /// <summary>
+    /// Who threw this, or null if they have left. Server only.
+    /// </summary>
+    public PlayerStats Thrower { get; private set; }
+
+    /// <summary>
+    /// Health this takes from an enemy. Only the server's value matters.
+    /// </summary>
+    public int Damage
+    {
+        get => _damage;
+        set => _damage = Mathf.Max(0, value);
+    }
 
     private void Awake()
     {
@@ -24,7 +37,7 @@ public class Projectile : NetworkBehaviour
     /// </summary>
     public void Launch(PlayerStats thrower, bool team1, Vector3 dir, float force)
     {
-        _thrower = thrower;
+        Thrower = thrower;
         isTeam1 = team1;
         direction = dir;
         projectileForce = force;
@@ -64,13 +77,18 @@ public class Projectile : NetworkBehaviour
         if (!IsServerInitialized || _hasHit) return;
         _hasHit = true;
 
+        PlayerHealth enemyHit = null;
         if(collision.gameObject.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
         {
             if(pHealth.isTeam1 != isTeam1)
             {
-                pHealth.TakeSnowballDamage(_damage, _thrower);
+                pHealth.TakeSnowballDamage(_damage, Thrower);
+                enemyHit = pHealth;
             }
         }
+
+        if (Thrower != null && Thrower.TryGetComponent<PlayerPerks>(out PlayerPerks perks))
+            perks.NotifySnowballLanded(this, enemyHit);
 
         Despawn();
     }

@@ -438,6 +438,7 @@ GameObject:
   - component: {fileID: 2095775117077167387}
   - component: {fileID: 4948594333070391208}
   - component: {fileID: 6120384750912846377}
+  - component: {fileID: 8891471977981395420}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -670,7 +671,8 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
   isTeam1: 1
-  maxHealth: 100
+  _baseMaxHealth: 100
+  _respawnDelay: 3
 --- !u!114 &3853955699462534604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -849,6 +851,24 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 7758676711747932661}
   _networkObjectCache: {fileID: 7758676711747932661}
   _damageForKillCredit: 30
+--- !u!114 &8891471977981395420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5142482783423040600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32ccbd9def15b264682de1e37adb111a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPerks
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7758676711747932661}
+  _networkObjectCache: {fileID: 0}
+  _library: {fileID: 11400000, guid: 2cf0d6a904d9b524aaf543ff5a816751, type: 2}
+  _startingPerks: []
+  _perks: []
 --- !u!1 &5706197474736219738
 GameObject:
   m_ObjectHideFlags: 0

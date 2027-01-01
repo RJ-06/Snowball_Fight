@@ -10,6 +10,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(PlayerHealth))]
+[RequireComponent(typeof(PlayerPerks))]
 public class PlayerMovement : NetworkBehaviour
 {
     [Tooltip("Walking speed in units per second.")]
@@ -40,6 +41,7 @@ public class PlayerMovement : NetworkBehaviour
 
     private CharacterController _controller;
     private PlayerHealth _health;
+    private PlayerPerks _perks;
     private InputAction _moveAction;
     private InputAction _jumpAction;
     private InputAction _sprintAction;
@@ -66,6 +68,7 @@ public class PlayerMovement : NetworkBehaviour
     {
         _controller = GetComponent<CharacterController>();
         _health = GetComponent<PlayerHealth>();
+        _perks = GetComponent<PlayerPerks>();
 
         // Project-wide actions (InputSystem_Actions), which Unity enables automatically.
         _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
@@ -164,21 +167,21 @@ public class PlayerMovement : NetworkBehaviour
             {
                 if(_currentStamina >= _doubleJumpStaminaCost)
                 {
-                    _verticalVelocity = _jumpForce;
+                    _verticalVelocity = _perks.GetStat(StatType.JumpForce, _jumpForce);
                     _currentJumpCount--;
                     _currentStamina -= _doubleJumpStaminaCost;
                 }
             }
             else 
             {
-                _verticalVelocity = _jumpForce;
+                _verticalVelocity = _perks.GetStat(StatType.JumpForce, _jumpForce);
                 _currentJumpCount--;
             }
             
         }
 
 
-        _verticalVelocity += _gravity * delta;
+        _verticalVelocity += _perks.GetStat(StatType.Gravity, _gravity) * delta;
 
         // Clamp rather than normalize so analog sticks can still walk slowly.
         input = Vector2.ClampMagnitude(input, 1f);
@@ -193,7 +196,7 @@ public class PlayerMovement : NetworkBehaviour
 
         float speed = (sprint) ? _moveSpeed * _sprintMultiplier : _moveSpeed;
 
-        float staminaChange = sprint ? -_staminaDrain : _staminaRecovery;
+        float staminaChange = sprint ? -_staminaDrain : _perks.GetStat(StatType.StaminaRecovery, _staminaRecovery);
         _currentStamina = Mathf.Clamp(_currentStamina + staminaChange * delta, 0f, _maxStamina);
 
         Vector3 velocity = Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y) * speed;

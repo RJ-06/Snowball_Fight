@@ -4,6 +4,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerHealth))]
+[RequireComponent(typeof(PlayerPerks))]
 public class Hypothermia : NetworkBehaviour
 {
     public int hypothermiaDamage = 1;
@@ -14,9 +15,16 @@ public class Hypothermia : NetworkBehaviour
 
     private bool _isProtected = false;
     private PlayerHealth _playerHealth => GetComponent<PlayerHealth>();
+    private PlayerPerks _perks;
+    private float _pendingDamage; // Health is an int, so carry the fraction between ticks.
 
     private Coroutine _hypothermiaRoutine;
     private Coroutine _healRoutine;
+
+    private void Awake()
+    {
+        _perks = GetComponent<PlayerPerks>();
+    }
 
     // Server only, since only the server can change health.
     public override void OnStartServer()
@@ -61,8 +69,13 @@ public class Hypothermia : NetworkBehaviour
         if (_isProtected)
             return;
 
-        _playerHealth.IncrementHealth(-hypothermiaDamage);
-
+        _pendingDamage += Mathf.Max(0f, _perks.GetStat(StatType.ColdDamage, hypothermiaDamage));
+        int wholeDamage = Mathf.FloorToInt(_pendingDamage);
+        if (wholeDamage > 0)
+        {
+            _playerHealth.IncrementHealth(-wholeDamage);
+            _pendingDamage -= wholeDamage;
+        }
     }
 
     IEnumerator RunHypothermia() 
@@ -94,9 +107,9 @@ public class Hypothermia : NetworkBehaviour
             {
                 timeWithoutDamage += Time.deltaTime;
             }
-            else if (_playerHealth.CurrentHealth < _playerHealth.maxHealth)
+            else if (_playerHealth.CurrentHealth < _playerHealth.MaxHealth)
             {
-                pendingHealth += healthRecoveryInTorch * Time.deltaTime;
+                pendingHealth += _perks.GetStat(StatType.TorchHealing, healthRecoveryInTorch) * Time.deltaTime;
                 int wholeHealth = Mathf.FloorToInt(pendingHealth);
                 if (wholeHealth > 0)
                 {

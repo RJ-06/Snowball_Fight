@@ -19,6 +19,8 @@ public class ShootSnowball : AbilityBase
     private CharacterController _controller;
     private PlayerStats _stats;
 
+    protected override StatType CooldownStat => StatType.SnowballCooldown;
+
     private void Awake()
     {
         _abilities = GetComponent<UseAbilities>();
@@ -37,6 +39,10 @@ public class ShootSnowball : AbilityBase
         float speed = _throwForce / ball.GetComponent<Rigidbody>().mass;
         Vector3 direction = GetArcDirection(_throwPoint.position, aimPoint, speed);
         ball.Launch(_stats, _abilities.isTeam1, direction, _throwForce);
+
+        ball.Damage = Mathf.RoundToInt(Perks.GetStat(StatType.SnowballDamage, ball.Damage));
+        Perks.NotifySnowballThrown(ball);
+
         Spawn(ball.gameObject);
     }
 

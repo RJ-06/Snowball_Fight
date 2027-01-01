@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 
@@ -8,19 +9,32 @@ using FishNet.Object.Synchronizing;
 /// Player health. Only the server changes it; the SyncVar sends the value to clients.
 /// </summary>
 [RequireComponent(typeof(PlayerStats))]
+[RequireComponent(typeof(PlayerPerks))]
 public class PlayerHealth : NetworkBehaviour
 {
     [Tooltip("Which team this player is on. Not synced; MatchSpawner sets it on the server.")]
     public bool isTeam1;
-    [Min(1)] public int maxHealth = 100;
+    [Tooltip("Max health before perks.")]
+    [SerializeField, Min(1), FormerlySerializedAs("maxHealth")] private int _baseMaxHealth = 100;
     [Tooltip("Seconds between dying and respawning.")]
     [SerializeField, Min(0f)] private float _respawnDelay = 3f;
 
     private readonly SyncVar<int> _currentHealth = new();
     private Coroutine _respawnRoutine;
     private PlayerStats _stats;
+    private PlayerPerks _perks;
+    private int _lastMaxHealth; // Server only.
+
+    // Found on first use, because a HealthBar can wake up before this and ask for MaxHealth.
+    private PlayerPerks Perks => _perks != null ? _perks : _perks = GetComponent<PlayerPerks>();
 
     public int CurrentHealth => _currentHealth.Value;
+
+    /// <summary>
+    /// Max health including perks.
+    /// </summary>
+    public int MaxHealth => Mathf.Max(1, Mathf.RoundToInt(Perks.GetStat(StatType.MaxHealth, _baseMaxHealth)));
+
     public bool IsDead => CurrentHealth <= 0;
 
     /// <summary>
@@ -31,20 +45,41 @@ public class PlayerHealth : NetworkBehaviour
 
     /// <summary>
     /// Raised on the server and every client when health changes, including the first value
-    /// received on spawn. On the host it can be raised twice per change.
+    /// received on spawn, or when perks may have changed max health. On the host it can be raised twice per change.
     /// </summary>
     public event Action HealthChanged;
 
     private void Awake()
     {
         _stats = GetComponent<PlayerStats>();
+        Perks.PerksChanged += OnPerksChanged;
         _currentHealth.OnChange += (_, _, _) => HealthChanged?.Invoke();
     }
 
     public override void OnStartServer()
     {
-        _currentHealth.Value = maxHealth;
+        _lastMaxHealth = MaxHealth;
+        _currentHealth.Value = _lastMaxHealth;
         SnowballDamageTaken = 0;
+    }
+
+    // Extra max health also arrives as current health, so a full player stays full.
+    private void OnPerksChanged()
+    {
+        if (IsServerStarted)
+        {
+            int maxHealth = MaxHealth;
+            int gained = Mathf.Max(0, maxHealth - _lastMaxHealth);
+            _lastMaxHealth = maxHealth;
+
+            if (!IsDead)
+            {
+                _currentHealth.Value = Mathf.Min(CurrentHealth + gained, maxHealth);
+                _stats.RecordHeal(maxHealth - CurrentHealth); // Less health may be missing now.
+            }
+        }
+
+        HealthChanged?.Invoke();
     }
 
     /// <summary>
@@ -60,6 +95,7 @@ public class PlayerHealth : NetworkBehaviour
         if (oldHealth <= 0)
             return;
 
+        int maxHealth = MaxHealth;
         int newHealth = Mathf.Clamp(oldHealth + healthChange, 0, maxHealth);
         _currentHealth.Value = newHealth;
         Debug.Log(newHealth);
@@ -116,6 +152,6 @@ public class PlayerHealth : NetworkBehaviour
         if (_respawnRoutine != null)
             StopCoroutine(_respawnRoutine);
         _respawnRoutine = null;
-        _currentHealth.Value = maxHealth;
+        _currentHealth.Value = MaxHealth;
     }
 }

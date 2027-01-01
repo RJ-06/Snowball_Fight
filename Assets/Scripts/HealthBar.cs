@@ -41,7 +41,7 @@ public class HealthBar : MonoBehaviour
 
     private void Refresh()
     {
-        _slider.normalizedValue = (float)_health.CurrentHealth / _health.maxHealth;
+        _slider.normalizedValue = (float)_health.CurrentHealth / _health.MaxHealth;
 
         // A slider's fill keeps a small minimum width, so hide it when there is no health left.
         if (_slider.fillRect != null)

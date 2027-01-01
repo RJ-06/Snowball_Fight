@@ -6,14 +6,26 @@ using FishNet.Object;
 /// Base for player abilities. The owner requests a use; the server checks the cooldown
 /// and runs the ability.
 /// </summary>
+[RequireComponent(typeof(PlayerPerks))]
 public abstract class AbilityBase : NetworkBehaviour
 {
-    [Tooltip("Seconds between uses.")]
+    [Tooltip("Seconds between uses, before perks.")]
     [Min(0f)] public float cooldownMax = 1f;
 
     // Kept separate because the host is both owner and server.
     private float _nextLocalUse;
     private float _nextServerUse;
+    private PlayerPerks _perks;
+
+    // Found on first use, because an Awake here would be hidden by one in a subclass.
+    protected PlayerPerks Perks => _perks != null ? _perks : _perks = GetComponent<PlayerPerks>();
+
+    /// <summary>
+    /// The stat that perks change to affect this ability's cooldown.
+    /// </summary>
+    protected virtual StatType CooldownStat => StatType.AbilityCooldown;
+
+    private float Cooldown => Mathf.Max(0f, Perks.GetStat(CooldownStat, cooldownMax));
 
     /// <summary>
     /// Seconds until the owner can use this again. Only meaningful for the owner, e.g. for UI.
@@ -34,7 +46,7 @@ public abstract class AbilityBase : NetworkBehaviour
         if (!IsOwner || Time.time < _nextLocalUse)
             return;
 
-        _nextLocalUse = Time.time + cooldownMax;
+        _nextLocalUse = Time.time + Cooldown;
         Used?.Invoke();
         UseServerRpc(aimPoint);
     }
@@ -46,8 +58,9 @@ public abstract class AbilityBase : NetworkBehaviour
         if (Time.time < _nextServerUse)
             return;
 
-        _nextServerUse = Time.time + cooldownMax;
+        _nextServerUse = Time.time + Cooldown;
         OnUse(aimPoint);
+        Perks.NotifyAbilityUsed(this);
     }
 
     /// <summary>
