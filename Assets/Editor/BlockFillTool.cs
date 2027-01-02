@@ -11,7 +11,7 @@ using UnityEngine;
 public class BlockFillTool : EditorWindow
 {
     const float GridSize = 0.5f;
-    const int MaxBlocks = 5000;
+    const int MaxBlocks = 20000;
     const string ParentSuffix = " fill";
 
     // How far a model may stick out past its grid cell in total (snow lip, rounding).
@@ -27,6 +27,7 @@ public class BlockFillTool : EditorWindow
     [SerializeField] float height;
     [SerializeField] int quarterTurns;
     [SerializeField] bool skipOccupied = true;
+    [SerializeField] bool mergeColliders;
 
     bool active;
     bool dragging;
@@ -100,6 +101,9 @@ public class BlockFillTool : EditorWindow
         {
             quarterTurns = EditorGUILayout.IntPopup("Rotation", quarterTurns, new[] { "0°", "90°", "180°", "270°" }, new[] { 0, 1, 2, 3 });
             skipOccupied = EditorGUILayout.Toggle(new GUIContent("Skip occupied", "Leave out blocks that would overlap something already there."), skipOccupied);
+            mergeColliders = EditorGUILayout.Toggle(new GUIContent("Merge colliders", "Give each new fill one box collider instead of one per block. Erasing part of it with this tool brings the blocks' own colliders back."), mergeColliders);
+            if (mergeColliders && prefab != null && !TryGetMergeBox(prefab, quarterTurns, spacing, out _, out _))
+                EditorGUILayout.HelpBox("This prefab keeps its own colliders: merging needs box-shaped blocks with no gaps between them.", MessageType.Info);
         }
         else
         {
@@ -185,9 +189,13 @@ public class BlockFillTool : EditorWindow
             view.ShowNotification(new GUIContent($"Too many blocks (limit {MaxBlocks})"));
         else if (positions.Count > 0)
         {
-            int placed = Fill(prefab, positions, quarterTurns, skipOccupied);
+            BoxCollider source = null;
+            Bounds box = default;
+            bool merge = mergeColliders && TryGetMergeBox(prefab, quarterTurns, spacing, out source, out box);
+            int placed = Fill(prefab, positions, quarterTurns, skipOccupied, merge ? source : null, box);
             if (placed < positions.Count)
-                view.ShowNotification(new GUIContent($"Placed {placed}, skipped {positions.Count - placed} occupied"));
+                view.ShowNotification(new GUIContent($"Placed {placed}, skipped {positions.Count - placed} occupied"
+                    + (merge && placed > 0 ? "\nColliders not merged: the fill has gaps" : "")));
         }
     }
 
@@ -263,11 +271,61 @@ public class BlockFillTool : EditorWindow
         Undo.SetCurrentGroupName($"Erase {blocks.Count} blocks");
         var parents = blocks.Select(b => b.transform.parent).Where(p => p != null).Distinct().ToList();
         foreach (var block in blocks) Undo.DestroyObjectImmediate(block);
+        foreach (var parent in parents) SplitCollider(parent);
         foreach (var parent in parents)
             if (parent.childCount == 0 && parent.name.EndsWith(ParentSuffix) && parent.GetComponents<Component>().Length == 1)
                 Undo.DestroyObjectImmediate(parent.gameObject);
         Undo.IncrementCurrentGroup();
         blocks.Clear();
+    }
+
+    /// <summary>Swaps a merged fill's single collider back to one per block, so erased blocks leave real holes.</summary>
+    static void SplitCollider(Transform parent)
+    {
+        if (!parent.name.EndsWith(ParentSuffix) || !parent.TryGetComponent(out BoxCollider merged)) return;
+        foreach (Transform block in parent)
+            foreach (var collider in block.GetComponentsInChildren<BoxCollider>(true))
+            {
+                Undo.RecordObject(collider, "Split colliders");
+                collider.enabled = true;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+            }
+        Undo.DestroyObjectImmediate(merged);
+    }
+
+    /// <summary>
+    /// The prefab's collider and its bounds around the pivot, if copies at this spacing form one solid box:
+    /// it must have a single, solid, grid-aligned box collider that leaves no gap to the next block.
+    /// </summary>
+    static bool TryGetMergeBox(GameObject prefab, int quarterTurns, Vector2 spacing, out BoxCollider source, out Bounds box)
+    {
+        box = default;
+        var colliders = prefab.GetComponentsInChildren<Collider>(true);
+        source = colliders.Length == 1 ? colliders[0] as BoxCollider : null;
+        if (source == null || !source.enabled || source.isTrigger) return false;
+
+        Matrix4x4 matrix = Matrix4x4.Rotate(Quaternion.Euler(0, quarterTurns * 90, 0))
+            * Matrix4x4.Translate(-prefab.transform.position) * source.transform.localToWorldMatrix;
+        box = TransformBounds(matrix, new Bounds(source.center, source.size));
+
+        // A tilted box has bounds bigger than itself.
+        Vector3 scaled = Vector3.Scale(source.size, source.transform.lossyScale);
+        float volume = Mathf.Abs(scaled.x * scaled.y * scaled.z);
+        if (box.size.x * box.size.y * box.size.z > volume * 1.01f) return false;
+
+        Vector2 step = quarterTurns % 2 == 1 ? new Vector2(spacing.y, spacing.x) : spacing;
+        return box.size.x >= step.x - 0.01f && box.size.z >= step.y - 0.01f;
+    }
+
+    static Bounds TransformBounds(Matrix4x4 matrix, Bounds local)
+    {
+        var result = new Bounds(matrix.MultiplyPoint3x4(local.center), Vector3.zero);
+        for (int i = 0; i < 8; i++)
+        {
+            var corner = new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1);
+            result.Encapsulate(matrix.MultiplyPoint3x4(local.center + Vector3.Scale(local.extents, corner)));
+        }
+        return result;
     }
 
     static Bounds GetWorldBounds(GameObject go)
@@ -310,9 +368,15 @@ public class BlockFillTool : EditorWindow
         return positions;
     }
 
-    /// <summary>Places the blocks under one new parent, as a single undo step. Returns how many were placed.</summary>
-    internal static int Fill(GameObject prefab, List<Vector3> positions, int quarterTurns, bool skipOccupied)
+    /// <summary>
+    /// Places the blocks under one new parent, as a single undo step. Returns how many were placed.
+    /// Given a mergeSource (see TryGetMergeBox), the parent gets one collider covering every block,
+    /// unless some were skipped, as it would then cover the holes too.
+    /// </summary>
+    internal static int Fill(GameObject prefab, List<Vector3> positions, int quarterTurns, bool skipOccupied,
+        BoxCollider mergeSource = null, Bounds mergeBox = default)
     {
+        int requested = positions.Count;
         Quaternion turn = Quaternion.Euler(0, quarterTurns * 90, 0);
         if (skipOccupied)
         {
@@ -337,9 +401,31 @@ public class BlockFillTool : EditorWindow
             var block = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent.transform);
             block.transform.SetPositionAndRotation(position, turn * prefab.transform.rotation);
         }
+        if (mergeSource != null && positions.Count == requested)
+            MergeColliders(parent, positions, mergeSource, mergeBox);
         Undo.RegisterCreatedObjectUndo(parent, $"Fill {prefab.name}");
         Undo.IncrementCurrentGroup();
         return positions.Count;
+    }
+
+    static void MergeColliders(GameObject parent, List<Vector3> positions, BoxCollider source, Bounds box)
+    {
+        // Turned off rather than removed, so erasing can bring them back.
+        foreach (var collider in parent.GetComponentsInChildren<BoxCollider>())
+        {
+            collider.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+        }
+
+        var total = new Bounds(positions[0] + box.center, box.size);
+        foreach (Vector3 position in positions) total.Encapsulate(new Bounds(position + box.center, box.size));
+
+        parent.layer = source.gameObject.layer;
+        parent.tag = source.gameObject.tag;
+        var merged = parent.AddComponent<BoxCollider>();
+        merged.center = total.center - parent.transform.position;
+        merged.size = total.size;
+        merged.sharedMaterial = source.sharedMaterial;
     }
 
     /// <summary>The grid cell (X, Z) a prefab takes up, and where its centre is relative to the pivot.</summary>

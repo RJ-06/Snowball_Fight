@@ -14,3 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PerkLibrary
   _perks:
   - {fileID: 11400000, guid: 80eefb6d1c93bcd41bd03153a5d806bc, type: 2}
+  - {fileID: 11400000, guid: 0b1de94f09454657956b34318c558e97, type: 2}
+  - {fileID: 11400000, guid: b02e0954112940cdaf3d61700fba350c, type: 2}
+  - {fileID: 11400000, guid: 9824aea646f740c4bbdebf5d2dc6a521, type: 2}
+  - {fileID: 11400000, guid: af8bc1bf89c6430d837798a4d684cac5, type: 2}
+  - {fileID: 11400000, guid: 460ed6d454804dc7928423ff03b2db94, type: 2}
+  - {fileID: 11400000, guid: 226e68f5b619430dbd81ab0fee915741, type: 2}
+  - {fileID: 11400000, guid: 6c14251407bd4f7bac58a045310bb567, type: 2}
+  - {fileID: 11400000, guid: c571615af82a4d7690d10ccfc8accd31, type: 2}
+  - {fileID: 11400000, guid: c8fc380190e94c4795a4247156253dcf, type: 2}
+  - {fileID: 11400000, guid: 4dc0bed7e56941d4a19b719578517157, type: 2}
+  - {fileID: 11400000, guid: 17b74769c2ec411abec604f4a382ff1b, type: 2}
+  - {fileID: 11400000, guid: 7b979013d87d41a4beba89eb5ce36958, type: 2}

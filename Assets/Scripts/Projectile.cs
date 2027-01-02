@@ -80,7 +80,7 @@ public class Projectile : NetworkBehaviour
         PlayerHealth enemyHit = null;
         if(collision.gameObject.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
         {
-            if(pHealth.isTeam1 != isTeam1)
+            if(pHealth.isTeam1 != isTeam1 && !pHealth.IsDead) // Hitting a body counts as hitting nothing.
             {
                 pHealth.TakeSnowballDamage(_damage, Thrower);
                 enemyHit = pHealth;

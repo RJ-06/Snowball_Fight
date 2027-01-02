@@ -58,6 +58,10 @@ public abstract class AbilityBase : NetworkBehaviour
         if (Time.time < _nextServerUse)
             return;
 
+        // The owner may have died while the request was on its way.
+        if (TryGetComponent<PlayerHealth>(out PlayerHealth health) && health.IsDead)
+            return;
+
         _nextServerUse = Time.time + Cooldown;
         OnUse(aimPoint);
         Perks.NotifyAbilityUsed(this);

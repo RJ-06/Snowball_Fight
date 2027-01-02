@@ -20,6 +20,9 @@ public class PlayerHealth : NetworkBehaviour
     [Tooltip("Seconds between dying and respawning.")]
     [SerializeField, Min(0f)] private float _respawnDelay = 3f;
 
+    // Seconds for a respawning player's new position to reach everyone before they reappear.
+    private const float MoveTime = 0.5f;
+
     private readonly SyncVar<int> _currentHealth = new();
     private Coroutine _respawnRoutine;
     private PlayerStats _stats;
@@ -146,7 +149,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private IEnumerator RespawnAfterDelay()
     {
-        yield return new WaitForSeconds(_respawnDelay);
+        yield return new WaitForSeconds(Mathf.Max(0f, _respawnDelay - MoveTime));
 
         // Move first, so they aren't alive again where they died.
         GetComponent<PlayerMovement>().ReturnToSpawn();
@@ -155,6 +158,7 @@ public class PlayerHealth : NetworkBehaviour
 
     /// <summary>
     /// Brings a dead player back at full health, cancelling any respawn still to come. Does nothing to living players.
+    /// Move them first: this waits a moment, so nobody sees them reappear where they died.
     /// </summary>
     [Server]
     public void Revive()
@@ -164,6 +168,13 @@ public class PlayerHealth : NetworkBehaviour
 
         if (_respawnRoutine != null)
             StopCoroutine(_respawnRoutine);
+        _respawnRoutine = StartCoroutine(ReviveOnceMoved());
+    }
+
+    private IEnumerator ReviveOnceMoved()
+    {
+        yield return new WaitForSeconds(MoveTime);
+
         _respawnRoutine = null;
         _currentHealth.Value = MaxHealth;
     }

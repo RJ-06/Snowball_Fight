@@ -127,6 +127,10 @@ public class HoldObject : NetworkBehaviour
     // Drops the object at the damage cap, or if the player dies from any cause.
     private void OnHealthChanged()
     {
+        // PlayerBody turns the collider off while dead, which skips OnTriggerExit.
+        if (_health.IsDead)
+            _objectInRange = null;
+
         if (!IsServerStarted || !IsHolding)
             return;
 

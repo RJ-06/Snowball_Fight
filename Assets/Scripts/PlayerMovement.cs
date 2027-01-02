@@ -112,7 +112,7 @@ public class PlayerMovement : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        // Dead players can't move, but still fall if they died in the air.
+        // Dead players can't move, but their stamina still recovers.
         bool canMove = !_health.IsDead;
         Simulate(
             canMove ? _moveAction.ReadValue<Vector2>() : Vector2.zero,
@@ -198,6 +198,13 @@ public class PlayerMovement : NetworkBehaviour
 
         float staminaChange = sprint ? -_staminaDrain : _perks.GetStat(StatType.StaminaRecovery, _staminaRecovery);
         _currentStamina = Mathf.Clamp(_currentStamina + staminaChange * delta, 0f, _maxStamina);
+
+        // PlayerBody turns the controller off while dead. Don't build up falling speed meanwhile.
+        if (!_controller.enabled)
+        {
+            _verticalVelocity = 0f;
+            return;
+        }
 
         Vector3 velocity = Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y) * speed;
         velocity.y = _verticalVelocity;
