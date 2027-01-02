@@ -17,9 +17,9 @@ public class ScoreManager : NetworkBehaviour
     [Tooltip("Raised for every player when a team wins. Team1Won says which team it was.")]
     public UnityEvent OnWin;
 
-    [Tooltip("Goals where team 1 scores.")]
+    [Tooltip("Goals on team 1's side. Team 1 spawns at these and team 2 scores in them.")]
     [SerializeField] List<GameObject> _team1Goals;
-    [Tooltip("Goals where team 2 scores.")]
+    [Tooltip("Goals on team 2's side. Team 2 spawns at these and team 1 scores in them.")]
     [SerializeField] List<GameObject> _team2Goals;
     [Tooltip("The flag in the scene.")]
     [SerializeField] NetworkTransform _flag;
@@ -137,7 +137,8 @@ public class ScoreManager : NetworkBehaviour
     }
 
     /// <summary>
-    /// Gets a spawn position around the team's first goal, or its next one once that has closed.
+    /// Gets a spawn position around the first goal on the team's own side, or the next one once the other team has
+    /// scored in it.
     /// Takes the positions in turn, so teammates don't land on each other. Returns false if there are none.
     /// Only call this on the server.
     /// </summary>

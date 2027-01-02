@@ -5,7 +5,8 @@ using FishNet.Object.Synchronizing;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Lets the player grab a nearby object, such as the flag, and carry it until snowballs deal them too much damage.
+/// Lets the player grab a nearby object, such as the flag, and carry it until they press grab again or snowballs
+/// deal them too much damage.
 /// The server decides every grab and drop. Grabbable objects need the grabbable tag, a trigger
 /// collider, a NetworkObject and a NetworkTransform.
 /// </summary>
@@ -71,8 +72,19 @@ public class HoldObject : NetworkBehaviour
 
     private void OnGrabPressed(InputAction.CallbackContext context)
     {
-        if (IsOwner && !IsHolding && Cursor.lockState == CursorLockMode.Locked)
+        if (!IsOwner || Cursor.lockState != CursorLockMode.Locked)
+            return;
+
+        if (IsHolding)
+            RequestDrop();
+        else
             GrabObject();
+    }
+
+    [ServerRpc]
+    private void RequestDrop()
+    {
+        DropObject();
     }
 
     [ServerRpc]

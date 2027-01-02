@@ -8,7 +8,7 @@ public class Goal : MonoBehaviour
 {
     [Tooltip("The team that scores by bringing the flag here.")]
     [SerializeField] private bool _isTeam1;
-    [Tooltip("Where this goal's team spawns while it is their first open goal.")]
+    [Tooltip("Where the team defending this goal spawns while it is their first open goal.")]
     [SerializeField] Transform[] _spawnPositionsAroundGoal;
 
     public Transform[] SpawnPositions => _spawnPositionsAroundGoal;
