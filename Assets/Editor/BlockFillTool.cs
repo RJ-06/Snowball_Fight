@@ -65,9 +65,13 @@ public class BlockFillTool : EditorWindow
         Repaint();
     }
 
+    internal void Stop() => SetActive(false);
+
     void SetActive(bool value)
     {
         if (active == value) return;
+        if (value)
+            foreach (var other in Resources.FindObjectsOfTypeAll<PrefabBrushTool>()) other.Stop();
         active = value;
         dragging = false;
         Tools.hidden = active;
